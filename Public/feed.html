@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><title>Annapurna | Feed</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav><a href="index.html">Donate</a> | <a href="feed.html">View Feed</a></nav>
+    <div class="container">
+        <h2>Live Community Resources</h2>
+        <div id="feed"></div>
+    </div>
+
+   <script>
+    async function loadFeed() {
+        try {
+            const res = await fetch('/api/listings'); 
+            const data = await res.json();
+            const container = document.getElementById('feed');
+            
+            if (!data || data.length === 0) {
+                container.innerHTML = "<p style='text-align:center;'>No resources listed yet.</p>";
+                return;
+            }
+
+            container.innerHTML = data.reverse().map(item => `
+                <div class="card listing-card" style="${item.booked ? 'opacity: 0.7; border-left: 6px solid #cbd5e0;' : 'border-left: 6px solid #38a169;'}">
+                    <div class="item-header">
+                        <span class="item-title">${item.food}</span>
+                        ${item.booked ? '<span class="booked-status">Claimed</span>' : '<span class="available-status">Available</span>'}
+                    </div>
+                    <span class="item-loc">📍 ${item.location}</span>
+                    <div style="margin-top: 15px;">
+                        ${item.booked 
+                            ? `<p style="color: #2b6cb0; font-weight: 600; margin: 0; background: #ebf8ff; padding: 8px; border-radius: 8px; display: inline-block;">
+                                ✅ Booked by: ${item.bookedBy || 'Anonymous'}
+                               </p>` 
+                            : `<button onclick="handleBooking(${item.id})">Reserve for Pickup</button>`}
+                    </div>
+                </div>
+            `).join('');
+        } catch (err) {
+            console.error("Error loading feed:", err);
+            document.getElementById('feed').innerHTML = "<p>Error connecting to server. Make sure node server.js is running.</p>";
+        }
+    }
+
+    async function handleBooking(id) {
+        const name = prompt("Please enter your name/username to reserve this:");
+        
+        if (name && name.trim() !== "") {
+            const response = await fetch(`/api/book/${id}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: name })
+            });
+
+            if (response.ok) {
+                alert(`Thank you, ${name}! Please collect the food soon.`);
+                loadFeed(); 
+            }
+        } else {
+            alert("Booking cancelled. A name is required to ensure trust.");
+        }
+    }
+
+    loadFeed();
+</script>
+</body>
+</html>

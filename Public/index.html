@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><title>Annapurna | Donate</title>
+    <link rel="stylesheet" href="styles.css"> </head>
+<body>
+    <nav><a href="index.html">Donate</a> | <a href="feed.html">View Feed</a></nav>
+    <div class="container">
+        <div class="card">
+            <h2>Spread Prosperity</h2>
+            <form id="donForm">
+                <input type="text" id="food" placeholder="What are you donating?" required><br><br>
+                <input type="text" id="loc" placeholder="Pickup Location" required><br><br>
+                <button type="submit">List Food Item</button>
+            </form>
+        </div>
+    </div>
+    <script>
+        document.getElementById('donForm').onsubmit = async (e) => {
+            e.preventDefault();
+            await fetch('/api/listings', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ food: document.getElementById('food').value, location: document.getElementById('loc').value })
+            });
+            alert("Listing saved to listings.txt!");
+            window.location.href = 'feed.html';
+        };
+    </script>
+</body>
+</html>
